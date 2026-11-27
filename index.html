@@ -121,12 +121,12 @@
     <div class="w-full bg-white/80 backdrop-blur-sm border border-latte rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs shadow-sm">
       <div class="flex items-center gap-2">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-berry"></span>
-        <span class="font-medium text-cocoa">外圈：<strong id="outerCountLabel" class="text-espresso">12</strong> 種口味</span>
+        <span class="font-medium text-cocoa">外圈：<strong id="outerCountLabel" class="text-espresso">13</strong> 種口味</span>
       </div>
       <div class="h-3.5 w-[1px] bg-latte"></div>
       <div class="flex items-center gap-2">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-pistachio"></span>
-        <span class="font-medium text-cocoa">內圈：<strong id="innerCountLabel" class="text-espresso">10</strong> 種蛋糕</span>
+        <span class="font-medium text-cocoa">內圈：<strong id="innerCountLabel" class="text-espresso">9</strong> 種蛋糕</span>
       </div>
     </div>
 
@@ -259,7 +259,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-berry"></span>
                 <span>外圈：蛋糕口味（建議 6～16 項）</span>
               </label>
-              <span id="outerEditCount" class="text-[11px] text-cocoa/70">12 項</span>
+              <span id="outerEditCount" class="text-[11px] text-cocoa/70">13 項</span>
             </div>
             <textarea id="outerInput" rows="5"
               class="w-full rounded-2xl bg-white border border-latte p-3 text-sm text-espresso focus:outline-none focus:border-caramel leading-relaxed"
@@ -272,7 +272,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-pistachio"></span>
                 <span>內圈：蛋糕種類（建議 6～14 項）</span>
               </label>
-              <span id="innerEditCount" class="text-[11px] text-cocoa/70">10 項</span>
+              <span id="innerEditCount" class="text-[11px] text-cocoa/70">9 項</span>
             </div>
             <textarea id="innerInput" rows="5"
               class="w-full rounded-2xl bg-white border border-latte p-3 text-sm text-espresso focus:outline-none focus:border-caramel leading-relaxed"
@@ -302,7 +302,7 @@
      */
     (function () {
       // ==========================================
-      // 1. 預設資料與法式烘焙色票定義
+      // 1. 預設資料與法式烘焙協調色票定義
       // ==========================================
       const DEFAULT_OUTER_FLAVORS = [
         '原味',
@@ -313,42 +313,72 @@
         '檸檬',
         '藍莓',
         '黑芝麻',
-        '花生/堅果',
+        '花生',
         '肉桂',
         '蜂蜜',
-        '焙茶'
+        '焙茶',
+        '堅果'
       ];
 
       const DEFAULT_INNER_CAKES = [
         '戚風蛋糕',
-        '日式海綿蛋糕',
+        '重乳酪蛋糕',
         '輕乳酪蛋糕',
-        '千層蛋糕',
-        '法式千層酥',
-        '生乳捲',
+        '提拉米蘇',
+        '慕斯蛋糕',
+        '布朗尼',
         '巴巴露亞',
-        '費南雪',
-        '瑪德蓮',
-        '古早味現烤蛋糕'
+        '磅蛋糕',
+        '巴斯克'
       ];
 
-      // 外圈低飽和法式烘焙色系（奶茶、莓果粉、奶油杏、開心果綠等）
+      // 外圈口味專屬色票（柔和烘焙食材色 + 高對比深棕文字）
+      const FLAVOR_COLOR_MAP = {
+        '原味':     { bg: '#F6EFE4', text: '#3E2B20' }, // 香草奶油白
+        '黑可可':   { bg: '#C9B6A8', text: '#2C1D14' }, // 柔霧可可灰褐
+        '抹茶':     { bg: '#C7D6BE', text: '#293B22' }, // 粉嫩抹茶綠
+        '伯爵紅茶': { bg: '#E5CCB2', text: '#422D1D' }, // 伯爵奶茶杏
+        '咖啡':     { bg: '#D8C0A8', text: '#362317' }, // 拿鐵卡布奇諾
+        '檸檬':     { bg: '#F4E49E', text: '#473B12' }, // 清新檸檬黃
+        '藍莓':     { bg: '#C9C6E2', text: '#2B2846' }, // 淡雅藍莓紫
+        '黑芝麻':   { bg: '#CFCAC6', text: '#2A2726' }, // 淺銀芝麻灰
+        '花生':     { bg: '#E7CEA8', text: '#452E14' }, // 烘烤花生米色
+        '肉桂':     { bg: '#DFB594', text: '#422412' }, // 暖肉桂陶土
+        '蜂蜜':     { bg: '#F2D58B', text: '#47330B' }, // 琥珀蜂蜜黃
+        '焙茶':     { bg: '#D7B599', text: '#3B2414' }, // 焙茶拿鐵棕
+        '堅果':     { bg: '#DEC7A6', text: '#3D2B16' }  // 榛果杏仁色
+      };
+
+      // 外圈備用循環色票（自訂新口味時使用）
       const OUTER_PALETTE = [
-        { bg: '#F4EAE0', text: '#4A3728' }, // 奶油白
-        { bg: '#E5B8B7', text: '#4A3728' }, // 莓果粉
-        { bg: '#E6D5B8', text: '#4A3728' }, // 暖奶茶
-        { bg: '#C5D1BE', text: '#3A4A35' }, // 開心果綠
-        { bg: '#DFC3A8', text: '#4A3728' }, // 淺焦糖
-        { bg: '#EFE7DA', text: '#4A3728' }  // 燕麥奶
+        { bg: '#F5ECE0', text: '#3E2B20' },
+        { bg: '#E7C6C2', text: '#3E2B20' },
+        { bg: '#E6D4B8', text: '#3E2B20' },
+        { bg: '#C7D5C0', text: '#293B22' },
+        { bg: '#DFC5A9', text: '#3E2B20' },
+        { bg: '#EFE6D8', text: '#3E2B20' }
       ];
 
-      // 內圈法式烘焙對比色系（焦糖棕、抹茶綠、可可拿鐵等）
+      // 內圈蛋糕種類專屬色票（沉穩醇厚烘焙/慕斯色 + 奶油白文字）
+      const CAKE_COLOR_MAP = {
+        '戚風蛋糕':   { bg: '#D9A76A', text: '#FAF6F0' }, // 金黃戚風烤色
+        '重乳酪蛋糕': { bg: '#C49A6C', text: '#FAF6F0' }, // 濃郁乳酪焦糖
+        '輕乳酪蛋糕': { bg: '#B9A489', text: '#FAF6F0' }, // 舒芙蕾暖褐
+        '提拉米蘇':   { bg: '#8D6752', text: '#FAF6F0' }, // 馬斯卡彭可可棕
+        '慕斯蛋糕':   { bg: '#C98A8B', text: '#FAF6F0' }, // 覆盆子果泥粉
+        '布朗尼':     { bg: '#6E4F3E', text: '#FAF6F0' }, // 黑巧布朗尼深棕
+        '巴巴露亞':   { bg: '#8FA88B', text: '#FAF6F0' }, // 柔霧開心果綠
+        '磅蛋糕':     { bg: '#B88456', text: '#FAF6F0' }, // 奶油磅蛋糕琥珀
+        '巴斯克':     { bg: '#9C6B4B', text: '#FAF6F0' }  // 巴斯克焦糖褐
+      };
+
+      // 內圈備用循環色票（自訂新蛋糕種類時使用）
       const INNER_PALETTE = [
-        { bg: '#C88A55', text: '#FAF6F0' }, // 焦糖棕
-        { bg: '#95AE8B', text: '#FAF6F0' }, // 宇治抹茶
-        { bg: '#8C6A58', text: '#FAF6F0' }, // 烘焙可可
-        { bg: '#D49A9A', text: '#FAF6F0' }, // 覆盆子慕斯
-        { bg: '#B49A7E', text: '#FAF6F0' }  // 榛果拿鐵
+        { bg: '#C48B5A', text: '#FAF6F0' },
+        { bg: '#8FA88B', text: '#FAF6F0' },
+        { bg: '#856452', text: '#FAF6F0' },
+        { bg: '#C98A8B', text: '#FAF6F0' },
+        { bg: '#A88F74', text: '#FAF6F0' }
       ];
 
       const STORAGE_KEY_OUTER = 'baking_wheel_outer_v1';
@@ -529,8 +559,30 @@
       }
 
       // ==========================================
-      // 6. Canvas 高解析度 Retina 自適應與雙層轉盤繪製
+      // 6. 色票取得與 Canvas 雙層轉盤繪製
       // ==========================================
+      function getOuterPalette(label, index, count, prevBg = null) {
+        if (FLAVOR_COLOR_MAP[label]) {
+          return FLAVOR_COLOR_MAP[label];
+        }
+        let colorIdx = index % OUTER_PALETTE.length;
+        if (OUTER_PALETTE[colorIdx].bg === prevBg && count > 1) {
+          colorIdx = (colorIdx + 1) % OUTER_PALETTE.length;
+        }
+        return OUTER_PALETTE[colorIdx];
+      }
+
+      function getInnerPalette(label, index, count, prevBg = null) {
+        if (CAKE_COLOR_MAP[label]) {
+          return CAKE_COLOR_MAP[label];
+        }
+        let colorIdx = index % INNER_PALETTE.length;
+        if (INNER_PALETTE[colorIdx].bg === prevBg && count > 1) {
+          colorIdx = (colorIdx + 1) % INNER_PALETTE.length;
+        }
+        return INNER_PALETTE[colorIdx];
+      }
+
       function resizeCanvas() {
         const container = canvas.parentElement;
         const rect = container.getBoundingClientRect();
@@ -561,18 +613,15 @@
         // --- 繪製外圈（口味） ---
         const outerCount = outerItems.length;
         const outerArc = (Math.PI * 2) / outerCount;
+        let prevOuterBg = null;
 
         for (let i = 0; i < outerCount; i++) {
           const startAngle = outerAngle + i * outerArc;
           const endAngle = startAngle + outerArc;
           const midAngle = startAngle + outerArc / 2;
 
-          // 避免相鄰兩片顏色相同（當項目數為奇數時錯開最後一片）
-          let colorIdx = i % OUTER_PALETTE.length;
-          if (i === outerCount - 1 && colorIdx === 0 && outerCount > 1) {
-            colorIdx = 1;
-          }
-          const palette = OUTER_PALETTE[colorIdx];
+          const palette = getOuterPalette(outerItems[i], i, outerCount, prevOuterBg);
+          prevOuterBg = palette.bg;
 
           // 扇形填色
           ctx.beginPath();
@@ -612,6 +661,7 @@
         // --- 繪製內圈（蛋糕種類） ---
         const innerCount = innerItems.length;
         const innerArc = (Math.PI * 2) / innerCount;
+        let prevInnerBg = null;
 
         // 內圈底色陰影環
         ctx.save();
@@ -626,11 +676,8 @@
           const endAngle = startAngle + innerArc;
           const midAngle = startAngle + innerArc / 2;
 
-          let colorIdx = i % INNER_PALETTE.length;
-          if (i === innerCount - 1 && colorIdx === 0 && innerCount > 1) {
-            colorIdx = 1;
-          }
-          const palette = INNER_PALETTE[colorIdx];
+          const palette = getInnerPalette(innerItems[i], i, innerCount, prevInnerBg);
+          prevInnerBg = palette.bg;
 
           ctx.beginPath();
           ctx.moveTo(cx, cy);
@@ -690,7 +737,6 @@
         let fontSize = baseFontSize;
         ctx.font = `${weight} ${fontSize}px "Noto Sans TC", "Inter", sans-serif`;
 
-        // 若文字過長則自動縮小字級，確保不超出扇形邊界
         let measured = ctx.measureText(text).width;
         while (measured > availableWidth && fontSize > 8.5) {
           fontSize -= 0.5;
@@ -698,7 +744,6 @@
           measured = ctx.measureText(text).width;
         }
 
-        // 若極端情況下仍略長，截斷並加上省略號
         let displayText = text;
         if (measured > availableWidth) {
           while (displayText.length > 1 && ctx.measureText(displayText + '…').width > availableWidth) {
@@ -707,7 +752,6 @@
           displayText += '…';
         }
 
-        // 判斷文字在左半邊還是右半邊，決定是否翻轉 180 度讓閱讀方向保持正向自然
         const normalizedAngle = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
         const isLeftHalf = normalizedAngle > Math.PI / 2 && normalizedAngle < (Math.PI * 3) / 2;
 
@@ -730,9 +774,8 @@
       // 7. 指針落點計算（12 點鐘方向 = -Math.PI / 2）
       // ==========================================
       function getSelectedIndex(currentAngle, itemCount) {
-        const pointerAngle = -Math.PI / 2; // 正上方 12 點鐘方向
+        const pointerAngle = -Math.PI / 2;
         const arc = (Math.PI * 2) / itemCount;
-        // 計算相對於轉盤起始角度的差值並正規化至 [0, 2π)
         const relativeAngle = (((pointerAngle - currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
         return Math.floor(relativeAngle / arc) % itemCount;
       }
@@ -744,10 +787,6 @@
         return 1 - Math.pow(1 - t, 5);
       }
 
-      /**
-       * 啟動轉盤旋轉
-       * @param {'both' | 'outer' | 'inner'} mode
-       */
       function startSpin(mode = 'both') {
         if (isSpinning) return;
         initAudio();
@@ -763,9 +802,8 @@
         const startOuter = outerAngle;
         const startInner = innerAngle;
 
-        // 外圈逆時針旋轉（負角度），內圈順時針旋轉（正角度）
-        const outerExtraSpins = 5 + Math.random() * 3; // 5~8 圈
-        const innerExtraSpins = 6 + Math.random() * 3; // 6~9 圈
+        const outerExtraSpins = 5 + Math.random() * 3;
+        const innerExtraSpins = 6 + Math.random() * 3;
 
         const targetOuter = spinOuter
           ? startOuter - (outerExtraSpins * Math.PI * 2 + Math.random() * Math.PI * 2)
@@ -775,7 +813,7 @@
           ? startInner + (innerExtraSpins * Math.PI * 2 + Math.random() * Math.PI * 2)
           : startInner;
 
-        const duration = 3800 + Math.random() * 600; // 3.8 ~ 4.4 秒平滑減速
+        const duration = 3800 + Math.random() * 600;
         const startTime = performance.now();
 
         lastOuterTickIndex = getSelectedIndex(outerAngle, outerItems.length);
@@ -795,7 +833,6 @@
 
           drawWheel();
 
-          // 偵測扇形切換並播放滴答聲與指針震動
           const curOuterIdx = getSelectedIndex(outerAngle, outerItems.length);
           const curInnerIdx = getSelectedIndex(innerAngle, innerItems.length);
 
@@ -812,7 +849,6 @@
           if (progress < 1) {
             requestAnimationFrame(animate);
           } else {
-            // 旋轉結束，正規化角度避免數值過大
             outerAngle = outerAngle % (Math.PI * 2);
             innerAngle = innerAngle % (Math.PI * 2);
             drawWheel();
@@ -833,7 +869,6 @@
         currentResult.flavor = outerItems[finalOuterIdx];
         currentResult.cake = innerItems[finalInnerIdx];
 
-        // 更新結果 UI
         resultFlavorEl.textContent = currentResult.flavor;
         resultCakeEl.textContent = currentResult.cake;
         statusBadge.textContent = '🎉 抽選完成！';
@@ -877,7 +912,6 @@
 
         const shareText = `🎂 今日烘焙轉盤挑戰：【${currentResult.flavor}】口味的【${currentResult.cake}】！`;
 
-        // 使用相容 iFrame 與 LINE 內建瀏覽器的複製方法
         const textarea = document.createElement('textarea');
         textarea.value = shareText;
         textarea.style.position = 'fixed';
@@ -951,7 +985,6 @@
           historyList.appendChild(li);
         });
 
-        // 綁定歷史紀錄內的單筆複製按鈕
         historyList.querySelectorAll('button[data-copy-text]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const text = btn.getAttribute('data-copy-text');
