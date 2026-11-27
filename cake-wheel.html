@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>法式烘焙靈感轉盤｜今日甜點挑戰</title>
+  <!-- 載入 Tailwind CSS 與 Google Fonts (Noto Sans TC / Inter) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF6F0',
+            latte: '#EFE6D8',
+            caramel: '#C88A55',
+            espresso: '#4A3728',
+            pistachio: '#A3B899',
+            berry: '#D89A9E',
+            cocoa: '#6E5041',
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -5px rgba(74, 55, 40, 0.08)',
+            'wheel': '0 14px 35px rgba(74, 55, 40, 0.16)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 防止 LINE 內建瀏覽器或手機滑動時產生水平捲軸與過度回彈 */
+    html, body {
+      overflow-x: hidden;
+      background-color: #FAF6F0;
+      color: #4A3728;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 轉盤指針微震動畫 */
+    @keyframes pointerTick {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      40% { transform: translateX(-50%) rotate(-14deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
+    }
+    .pointer-tick {
+      animation: pointerTick 0.12s ease-out;
+    }
+
+    /* 結果卡片彈出動畫 */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6C7B2;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between pb-10 selection:bg-caramel selection:text-white">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full max-w-md px-4 pt-4 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-2xl bg-caramel/15 border border-caramel/30 flex items-center justify-center text-xl shadow-sm">
+        🥐
+      </div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-espresso leading-tight">雙層烘焙靈感轉盤</h1>
+        <p class="text-xs text-cocoa/80">外圈挑口味 × 內圈抽挑戰</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- 音效切換按鈕 -->
+      <button id="soundToggleBtn" type="button" aria-label="切換音效"
+        class="p-2.5 rounded-xl bg-white border border-latte text-espresso shadow-sm active:scale-95 transition flex items-center justify-center">
+        <!-- 音效開啟圖示 -->
+        <svg id="soundOnIcon" class="w-5 h-5 text-caramel" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <!-- 音效關閉圖示 -->
+        <svg id="soundOffIcon" class="w-5 h-5 text-cocoa/40 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+
+      <!-- 自訂選項按鈕 -->
+      <button id="openSettingsBtn" type="button"
+        class="px-3 py-2.5 rounded-xl bg-white border border-latte text-espresso text-xs font-semibold shadow-sm active:scale-95 transition flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-caramel" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span>自訂選項</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="w-full max-w-md px-4 flex flex-col items-center gap-5 flex-1">
+
+    <!-- 圖例與目前狀態提示 -->
+    <div class="w-full bg-white/80 backdrop-blur-sm border border-latte rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-berry"></span>
+        <span class="font-medium text-cocoa">外圈：<strong id="outerCountLabel" class="text-espresso">12</strong> 種口味</span>
+      </div>
+      <div class="h-3.5 w-[1px] bg-latte"></div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-pistachio"></span>
+        <span class="font-medium text-cocoa">內圈：<strong id="innerCountLabel" class="text-espresso">10</strong> 種蛋糕</span>
+      </div>
+    </div>
+
+    <!-- 雙層轉盤容器 -->
+    <div class="relative w-full max-w-[360px] aspect-square flex items-center justify-center my-1">
+      <!-- 頂部 12 點鐘方向固定指針 -->
+      <div id="wheelPointer" class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none drop-shadow-md">
+        <svg width="36" height="44" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 43L4.5 17.5C2.5 13.5 3.5 7.5 8 4.5C11.2 2.3 14.6 1.5 18 1.5C21.4 1.5 24.8 2.3 28 4.5C32.5 7.5 33.5 13.5 31.5 17.5L18 43Z" fill="#4A3728" stroke="#FAF6F0" stroke-width="2.5"/>
+          <circle cx="18" cy="13" r="4.5" fill="#FAF6F0"/>
+        </svg>
+      </div>
+
+      <!-- Canvas 繪圖區 -->
+      <div class="w-full h-full rounded-full p-1.5 bg-gradient-to-b from-white to-latte shadow-wheel flex items-center justify-center">
+        <canvas id="wheelCanvas" class="w-full h-full rounded-full block"></canvas>
+      </div>
+
+      <!-- 中央「開始抽選！」大按鈕 -->
+      <button id="spinBothBtn" type="button"
+        class="absolute z-10 w-[86px] h-[86px] sm:w-[94px] sm:h-[94px] rounded-full bg-gradient-to-br from-espresso to-cocoa text-cream font-bold shadow-lg border-4 border-cream flex flex-col items-center justify-center active:scale-95 transition-transform duration-150 select-none cursor-pointer group">
+        <span class="text-[11px] tracking-widest text-latte/90 font-medium mb-0.5">雙圈同時</span>
+        <span class="text-base sm:text-lg leading-none tracking-wide group-hover:scale-105 transition-transform">開始！</span>
+      </button>
+    </div>
+
+    <!-- 獨立單圈重抽控制按鈕列 -->
+    <div class="w-full grid grid-cols-2 gap-2.5">
+      <button id="spinOuterOnlyBtn" type="button"
+        class="py-3 px-3 rounded-2xl bg-white hover:bg-latte/40 active:scale-[0.98] border border-latte text-espresso text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-berry shrink-0"></span>
+        <span>只轉外圈（口味）</span>
+      </button>
+
+      <button id="spinInnerOnlyBtn" type="button"
+        class="py-3 px-3 rounded-2xl bg-white hover:bg-latte/40 active:scale-[0.98] border border-latte text-espresso text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-pistachio shrink-0"></span>
+        <span>只轉內圈（種類）</span>
+      </button>
+    </div>
+
+    <!-- 抽選結果展示卡片 -->
+    <section id="resultCard" class="w-full bg-white border-2 border-caramel/40 rounded-3xl p-5 shadow-soft transition-all">
+      <div class="flex items-center justify-between mb-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-caramel bg-caramel/10 px-2.5 py-1 rounded-full">
+          <span>✨ 今日烘焙挑戰組合</span>
+        </span>
+        <span id="statusBadge" class="text-xs text-cocoa/70 font-medium">點擊中央按鈕開始</span>
+      </div>
+
+      <!-- 組合大字顯示 -->
+      <div class="my-3 py-3 px-4 rounded-2xl bg-cream border border-latte/80 text-center">
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xl sm:text-2xl font-bold text-espresso">
+          <span id="resultFlavor" class="px-3 py-1 rounded-xl bg-berry/20 text-espresso border border-berry/30">？口味</span>
+          <span class="text-caramel font-normal">×</span>
+          <span id="resultCake" class="px-3 py-1 rounded-xl bg-pistachio/25 text-espresso border border-pistachio/40">？蛋糕</span>
+        </div>
+        <p id="resultSubtext" class="text-xs text-cocoa/80 mt-2">
+          轉出專屬你的下一個甜點實驗題目吧！
+        </p>
+      </div>
+
+      <!-- 分享與紀錄按鈕 -->
+      <div class="grid grid-cols-5 gap-2 mt-3">
+        <button id="copyLineBtn" type="button" disabled
+          class="col-span-3 py-3 px-3 rounded-2xl bg-[#06C755] disabled:bg-latte disabled:text-cocoa/50 text-white font-bold text-xs sm:text-sm shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed">
+          <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+          </svg>
+          <span>複製貼到 LINE</span>
+        </button>
+
+        <button id="saveHistoryBtn" type="button" disabled
+          class="col-span-2 py-3 px-2 rounded-2xl bg-latte/70 hover:bg-latte disabled:opacity-50 text-espresso font-semibold text-xs sm:text-sm active:scale-[0.98] transition flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed">
+          <span>📌 加入紀錄</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 歷史抽選紀錄區 -->
+    <section id="historySection" class="w-full bg-white/70 border border-latte rounded-3xl p-4 hidden">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-xs font-bold text-espresso flex items-center gap-1.5">
+          <span>📋 靈感備忘錄</span>
+          <span id="historyCount" class="px-2 py-0.5 rounded-full bg-latte text-espresso text-[11px]">0</span>
+        </h2>
+        <button id="clearHistoryBtn" type="button" class="text-[11px] text-cocoa/70 hover:text-espresso underline">
+          清空紀錄
+        </button>
+      </div>
+      <ul id="historyList" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs">
+        <!-- 動態插入歷史項目 -->
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- Toast 提示訊息框（取代 alert） -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-espresso text-cream text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 whitespace-nowrap">
+    <span id="toastIcon">✅</span>
+    <span id="toastText">已複製到剪貼簿！</span>
+  </div>
+
+  <!-- 自訂選項抽屜彈窗 (Modal) -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden">
+    <!-- 背景遮罩 -->
+    <div id="modalBackdrop" class="absolute inset-0 bg-espresso/40 backdrop-blur-xs transition-opacity"></div>
+
+    <!-- 抽屜內容 -->
+    <div class="absolute inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none">
+      <div class="w-full max-w-md bg-cream rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border-t sm:border border-latte pointer-events-auto max-h-[88vh] flex flex-col">
+        <!-- 標題與關閉 -->
+        <div class="flex items-center justify-between pb-3 border-b border-latte">
+          <div>
+            <h3 class="text-base font-bold text-espresso">自訂轉盤選項</h3>
+            <p class="text-[11px] text-cocoa/80">每行輸入一個項目，修改後將自動儲存</p>
+          </div>
+          <button id="closeSettingsBtn" type="button" class="p-2 rounded-xl bg-white border border-latte text-cocoa hover:text-espresso">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- 編輯區 -->
+        <div class="py-4 space-y-4 overflow-y-auto flex-1">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="outerInput" class="text-xs font-bold text-espresso flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-berry"></span>
+                <span>外圈：蛋糕口味（建議 6～16 項）</span>
+              </label>
+              <span id="outerEditCount" class="text-[11px] text-cocoa/70">12 項</span>
+            </div>
+            <textarea id="outerInput" rows="5"
+              class="w-full rounded-2xl bg-white border border-latte p-3 text-sm text-espresso focus:outline-none focus:border-caramel leading-relaxed"
+              placeholder="每行輸入一種口味..."></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="innerInput" class="text-xs font-bold text-espresso flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-pistachio"></span>
+                <span>內圈：蛋糕種類（建議 6～14 項）</span>
+              </label>
+              <span id="innerEditCount" class="text-[11px] text-cocoa/70">10 項</span>
+            </div>
+            <textarea id="innerInput" rows="5"
+              class="w-full rounded-2xl bg-white border border-latte p-3 text-sm text-espresso focus:outline-none focus:border-caramel leading-relaxed"
+              placeholder="每行輸入一種蛋糕種類..."></textarea>
+          </div>
+        </div>
+
+        <!-- 底部操作按鈕 -->
+        <div class="pt-3 border-t border-latte flex items-center gap-2.5">
+          <button id="resetDefaultBtn" type="button"
+            class="px-4 py-3 rounded-2xl bg-white border border-latte text-cocoa text-xs font-semibold hover:bg-latte/40 active:scale-95 transition">
+            恢復預設值
+          </button>
+          <button id="saveSettingsBtn" type="button"
+            class="flex-1 py-3 rounded-2xl bg-espresso text-cream text-sm font-bold shadow-md active:scale-95 transition">
+            套用並重繪轉盤
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 雙層同心圓烘焙轉盤應用程式
+     * 包含：Retina Canvas 雙層繪製、平滑減速動畫、Web Audio 合成音效、LINE 分享複製、LocalStorage 儲存
+     */
+    (function () {
+      // ==========================================
+      // 1. 預設資料與法式烘焙色票定義
+      // ==========================================
+      const DEFAULT_OUTER_FLAVORS = [
+        '原味',
+        '黑可可',
+        '抹茶',
+        '伯爵紅茶',
+        '咖啡',
+        '檸檬',
+        '藍莓',
+        '黑芝麻',
+        '花生/堅果',
+        '肉桂',
+        '蜂蜜',
+        '焙茶'
+      ];
+
+      const DEFAULT_INNER_CAKES = [
+        '戚風蛋糕',
+        '日式海綿蛋糕',
+        '輕乳酪蛋糕',
+        '千層蛋糕',
+        '法式千層酥',
+        '生乳捲',
+        '巴巴露亞',
+        '費南雪',
+        '瑪德蓮',
+        '古早味現烤蛋糕'
+      ];
+
+      // 外圈低飽和法式烘焙色系（奶茶、莓果粉、奶油杏、開心果綠等）
+      const OUTER_PALETTE = [
+        { bg: '#F4EAE0', text: '#4A3728' }, // 奶油白
+        { bg: '#E5B8B7', text: '#4A3728' }, // 莓果粉
+        { bg: '#E6D5B8', text: '#4A3728' }, // 暖奶茶
+        { bg: '#C5D1BE', text: '#3A4A35' }, // 開心果綠
+        { bg: '#DFC3A8', text: '#4A3728' }, // 淺焦糖
+        { bg: '#EFE7DA', text: '#4A3728' }  // 燕麥奶
+      ];
+
+      // 內圈法式烘焙對比色系（焦糖棕、抹茶綠、可可拿鐵等）
+      const INNER_PALETTE = [
+        { bg: '#C88A55', text: '#FAF6F0' }, // 焦糖棕
+        { bg: '#95AE8B', text: '#FAF6F0' }, // 宇治抹茶
+        { bg: '#8C6A58', text: '#FAF6F0' }, // 烘焙可可
+        { bg: '#D49A9A', text: '#FAF6F0' }, // 覆盆子慕斯
+        { bg: '#B49A7E', text: '#FAF6F0' }  // 榛果拿鐵
+      ];
+
+      const STORAGE_KEY_OUTER = 'baking_wheel_outer_v1';
+      const STORAGE_KEY_INNER = 'baking_wheel_inner_v1';
+      const STORAGE_KEY_HISTORY = 'baking_wheel_history_v1';
+
+      // ==========================================
+      // 2. 狀態管理
+      // ==========================================
+      let outerItems = loadItems(STORAGE_KEY_OUTER, DEFAULT_OUTER_FLAVORS);
+      let innerItems = loadItems(STORAGE_KEY_INNER, DEFAULT_INNER_CAKES);
+      let historyItems = loadItems(STORAGE_KEY_HISTORY, []);
+
+      // 旋轉角度（弧度），0 弧度位於右側 3 點鐘方向，指針在正上方 (-Math.PI / 2)
+      let outerAngle = 0;
+      let innerAngle = 0;
+      let isSpinning = false;
+      let soundEnabled = true;
+
+      // 紀錄上一次指針經過的扇形索引（用於觸發滴答聲與指針震動）
+      let lastOuterTickIndex = -1;
+      let lastInnerTickIndex = -1;
+
+      // 目前抽中的結果
+      let currentResult = {
+        flavor: null,
+        cake: null
+      };
+
+      // ==========================================
+      // 3. DOM 元素參照
+      // ==========================================
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const wheelPointer = document.getElementById('wheelPointer');
+
+      const spinBothBtn = document.getElementById('spinBothBtn');
+      const spinOuterOnlyBtn = document.getElementById('spinOuterOnlyBtn');
+      const spinInnerOnlyBtn = document.getElementById('spinInnerOnlyBtn');
+
+      const resultCard = document.getElementById('resultCard');
+      const statusBadge = document.getElementById('statusBadge');
+      const resultFlavorEl = document.getElementById('resultFlavor');
+      const resultCakeEl = document.getElementById('resultCake');
+      const resultSubtextEl = document.getElementById('resultSubtext');
+      const copyLineBtn = document.getElementById('copyLineBtn');
+      const saveHistoryBtn = document.getElementById('saveHistoryBtn');
+
+      const outerCountLabel = document.getElementById('outerCountLabel');
+      const innerCountLabel = document.getElementById('innerCountLabel');
+
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+
+      const settingsModal = document.getElementById('settingsModal');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const outerInput = document.getElementById('outerInput');
+      const innerInput = document.getElementById('innerInput');
+      const outerEditCount = document.getElementById('outerEditCount');
+      const innerEditCount = document.getElementById('innerEditCount');
+      const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+
+      const historySection = document.getElementById('historySection');
+      const historyList = document.getElementById('historyList');
+      const historyCount = document.getElementById('historyCount');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastText = document.getElementById('toastText');
+
+      // ==========================================
+      // 4. Web Audio API 清脆木質滴答音效合成
+      // ==========================================
+      let audioCtx = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            audioCtx = new AudioContext();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playTickSound(pitch = 680) {
+        if (!soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.045);
+
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } catch (e) {
+          // 忽略部分瀏覽器自動播放限制錯誤
+        }
+      }
+
+      function playWinChime() {
+        if (!soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+          notes.forEach((freq, idx) => {
+            const now = audioCtx.currentTime + idx * 0.075;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.36);
+          });
+        } catch (e) {
+          // 忽略音效異常
+        }
+      }
+
+      function triggerPointerAnimation() {
+        wheelPointer.classList.remove('pointer-tick');
+        void wheelPointer.offsetWidth; // 強制 reflow 重新觸發動畫
+        wheelPointer.classList.add('pointer-tick');
+      }
+
+      // ==========================================
+      // 5. LocalStorage 讀寫工具
+      // ==========================================
+      function loadItems(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return [...fallback];
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        } catch (e) {
+          console.warn('讀取儲存資料失敗:', e);
+        }
+        return [...fallback];
+      }
+
+      function saveItems(key, data) {
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+        } catch (e) {
+          console.warn('儲存資料失敗:', e);
+        }
+      }
+
+      // ==========================================
+      // 6. Canvas 高解析度 Retina 自適應與雙層轉盤繪製
+      // ==========================================
+      function resizeCanvas() {
+        const container = canvas.parentElement;
+        const rect = container.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const size = Math.floor(rect.width);
+
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawWheel();
+      }
+
+      /**
+       * 繪製同心圓轉盤
+       */
+      function drawWheel() {
+        const width = canvas.width / Math.min(window.devicePixelRatio || 1, 3);
+        const height = width;
+        const cx = width / 2;
+        const cy = height / 2;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const outerRadius = width / 2 - 4;
+        const innerRadius = outerRadius * 0.63; // 內圈半徑比例
+        const centerHubRadius = outerRadius * 0.27; // 中央按鈕遮罩半徑
+
+        // --- 繪製外圈（口味） ---
+        const outerCount = outerItems.length;
+        const outerArc = (Math.PI * 2) / outerCount;
+
+        for (let i = 0; i < outerCount; i++) {
+          const startAngle = outerAngle + i * outerArc;
+          const endAngle = startAngle + outerArc;
+          const midAngle = startAngle + outerArc / 2;
+
+          // 避免相鄰兩片顏色相同（當項目數為奇數時錯開最後一片）
+          let colorIdx = i % OUTER_PALETTE.length;
+          if (i === outerCount - 1 && colorIdx === 0 && outerCount > 1) {
+            colorIdx = 1;
+          }
+          const palette = OUTER_PALETTE[colorIdx];
+
+          // 扇形填色
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, outerRadius, startAngle, endAngle);
+          ctx.closePath();
+          ctx.fillStyle = palette.bg;
+          ctx.fill();
+
+          // 扇形分隔線
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#FAF6F0';
+          ctx.stroke();
+
+          // 繪製外圈文字（沿著半徑方向放射狀排版，避免重疊與裁切）
+          drawRadialText(
+            ctx,
+            outerItems[i],
+            cx,
+            cy,
+            midAngle,
+            innerRadius + 10,
+            outerRadius - 12,
+            palette.text,
+            outerCount > 14 ? 11 : 12.5,
+            '600'
+          );
+        }
+
+        // 外圈邊框裝飾環
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#4A3728';
+        ctx.stroke();
+
+        // --- 繪製內圈（蛋糕種類） ---
+        const innerCount = innerItems.length;
+        const innerArc = (Math.PI * 2) / innerCount;
+
+        // 內圈底色陰影環
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerRadius + 2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(74, 55, 40, 0.18)';
+        ctx.fill();
+        ctx.restore();
+
+        for (let i = 0; i < innerCount; i++) {
+          const startAngle = innerAngle + i * innerArc;
+          const endAngle = startAngle + innerArc;
+          const midAngle = startAngle + innerArc / 2;
+
+          let colorIdx = i % INNER_PALETTE.length;
+          if (i === innerCount - 1 && colorIdx === 0 && innerCount > 1) {
+            colorIdx = 1;
+          }
+          const palette = INNER_PALETTE[colorIdx];
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, innerRadius, startAngle, endAngle);
+          ctx.closePath();
+          ctx.fillStyle = palette.bg;
+          ctx.fill();
+
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#FAF6F0';
+          ctx.stroke();
+
+          // 繪製內圈文字
+          drawRadialText(
+            ctx,
+            innerItems[i],
+            cx,
+            cy,
+            midAngle,
+            centerHubRadius + 8,
+            innerRadius - 9,
+            palette.text,
+            innerCount > 12 ? 10 : 11.5,
+            '600'
+          );
+        }
+
+        // 內外圈交界金棕色雙線環
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#FAF6F0';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = '#4A3728';
+        ctx.stroke();
+
+        // 中心圓盤底座
+        ctx.beginPath();
+        ctx.arc(cx, cy, centerHubRadius, 0, Math.PI * 2);
+        ctx.fillStyle = '#FAF6F0';
+        ctx.fill();
+      }
+
+      /**
+       * 在扇形區域內沿著半徑方向繪製清晰不重疊文字
+       */
+      function drawRadialText(ctx, text, cx, cy, angle, minR, maxR, color, baseFontSize, weight) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        const availableWidth = maxR - minR;
+        let fontSize = baseFontSize;
+        ctx.font = `${weight} ${fontSize}px "Noto Sans TC", "Inter", sans-serif`;
+
+        // 若文字過長則自動縮小字級，確保不超出扇形邊界
+        let measured = ctx.measureText(text).width;
+        while (measured > availableWidth && fontSize > 8.5) {
+          fontSize -= 0.5;
+          ctx.font = `${weight} ${fontSize}px "Noto Sans TC", "Inter", sans-serif`;
+          measured = ctx.measureText(text).width;
+        }
+
+        // 若極端情況下仍略長，截斷並加上省略號
+        let displayText = text;
+        if (measured > availableWidth) {
+          while (displayText.length > 1 && ctx.measureText(displayText + '…').width > availableWidth) {
+            displayText = displayText.slice(0, -1);
+          }
+          displayText += '…';
+        }
+
+        // 判斷文字在左半邊還是右半邊，決定是否翻轉 180 度讓閱讀方向保持正向自然
+        const normalizedAngle = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const isLeftHalf = normalizedAngle > Math.PI / 2 && normalizedAngle < (Math.PI * 3) / 2;
+
+        ctx.fillStyle = color;
+        ctx.textBaseline = 'middle';
+
+        if (isLeftHalf) {
+          ctx.rotate(Math.PI);
+          ctx.textAlign = 'center';
+          ctx.fillText(displayText, -(minR + availableWidth / 2), 0);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(displayText, minR + availableWidth / 2, 0);
+        }
+
+        ctx.restore();
+      }
+
+      // ==========================================
+      // 7. 指針落點計算（12 點鐘方向 = -Math.PI / 2）
+      // ==========================================
+      function getSelectedIndex(currentAngle, itemCount) {
+        const pointerAngle = -Math.PI / 2; // 正上方 12 點鐘方向
+        const arc = (Math.PI * 2) / itemCount;
+        // 計算相對於轉盤起始角度的差值並正規化至 [0, 2π)
+        const relativeAngle = (((pointerAngle - currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        return Math.floor(relativeAngle / arc) % itemCount;
+      }
+
+      // ==========================================
+      // 8. 平滑減速旋轉引擎 (Quintic Ease-Out)
+      // ==========================================
+      function easeOutQuint(t) {
+        return 1 - Math.pow(1 - t, 5);
+      }
+
+      /**
+       * 啟動轉盤旋轉
+       * @param {'both' | 'outer' | 'inner'} mode
+       */
+      function startSpin(mode = 'both') {
+        if (isSpinning) return;
+        initAudio();
+        isSpinning = true;
+        setButtonsDisabled(true);
+
+        statusBadge.textContent = '轉盤旋轉中...';
+        resultCard.classList.remove('ring-2', 'ring-caramel');
+
+        const spinOuter = mode === 'both' || mode === 'outer';
+        const spinInner = mode === 'both' || mode === 'inner';
+
+        const startOuter = outerAngle;
+        const startInner = innerAngle;
+
+        // 外圈逆時針旋轉（負角度），內圈順時針旋轉（正角度）
+        const outerExtraSpins = 5 + Math.random() * 3; // 5~8 圈
+        const innerExtraSpins = 6 + Math.random() * 3; // 6~9 圈
+
+        const targetOuter = spinOuter
+          ? startOuter - (outerExtraSpins * Math.PI * 2 + Math.random() * Math.PI * 2)
+          : startOuter;
+
+        const targetInner = spinInner
+          ? startInner + (innerExtraSpins * Math.PI * 2 + Math.random() * Math.PI * 2)
+          : startInner;
+
+        const duration = 3800 + Math.random() * 600; // 3.8 ~ 4.4 秒平滑減速
+        const startTime = performance.now();
+
+        lastOuterTickIndex = getSelectedIndex(outerAngle, outerItems.length);
+        lastInnerTickIndex = getSelectedIndex(innerAngle, innerItems.length);
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = easeOutQuint(progress);
+
+          if (spinOuter) {
+            outerAngle = startOuter + (targetOuter - startOuter) * eased;
+          }
+          if (spinInner) {
+            innerAngle = startInner + (targetInner - startInner) * eased;
+          }
+
+          drawWheel();
+
+          // 偵測扇形切換並播放滴答聲與指針震動
+          const curOuterIdx = getSelectedIndex(outerAngle, outerItems.length);
+          const curInnerIdx = getSelectedIndex(innerAngle, innerItems.length);
+
+          if (spinOuter && curOuterIdx !== lastOuterTickIndex) {
+            lastOuterTickIndex = curOuterIdx;
+            playTickSound(740);
+            triggerPointerAnimation();
+          } else if (spinInner && curInnerIdx !== lastInnerTickIndex) {
+            lastInnerTickIndex = curInnerIdx;
+            playTickSound(560);
+            triggerPointerAnimation();
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            // 旋轉結束，正規化角度避免數值過大
+            outerAngle = outerAngle % (Math.PI * 2);
+            innerAngle = innerAngle % (Math.PI * 2);
+            drawWheel();
+            onSpinComplete();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function onSpinComplete() {
+        isSpinning = false;
+        setButtonsDisabled(false);
+
+        const finalOuterIdx = getSelectedIndex(outerAngle, outerItems.length);
+        const finalInnerIdx = getSelectedIndex(innerAngle, innerItems.length);
+
+        currentResult.flavor = outerItems[finalOuterIdx];
+        currentResult.cake = innerItems[finalInnerIdx];
+
+        // 更新結果 UI
+        resultFlavorEl.textContent = currentResult.flavor;
+        resultCakeEl.textContent = currentResult.cake;
+        statusBadge.textContent = '🎉 抽選完成！';
+        resultSubtextEl.textContent = `今日烘焙挑戰：【${currentResult.flavor}】口味的【${currentResult.cake}】`;
+
+        resultCard.classList.add('ring-2', 'ring-caramel');
+        resultFlavorEl.classList.remove('animate-pop-in');
+        resultCakeEl.classList.remove('animate-pop-in');
+        void resultFlavorEl.offsetWidth;
+        resultFlavorEl.classList.add('animate-pop-in');
+        resultCakeEl.classList.add('animate-pop-in');
+
+        copyLineBtn.disabled = false;
+        saveHistoryBtn.disabled = false;
+
+        playWinChime();
+      }
+
+      function setButtonsDisabled(disabled) {
+        spinBothBtn.disabled = disabled;
+        spinOuterOnlyBtn.disabled = disabled;
+        spinInnerOnlyBtn.disabled = disabled;
+        openSettingsBtn.disabled = disabled;
+
+        if (disabled) {
+          spinBothBtn.classList.add('opacity-80', 'cursor-not-allowed');
+          spinOuterOnlyBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          spinInnerOnlyBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+          spinBothBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+          spinOuterOnlyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          spinInnerOnlyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      }
+
+      // ==========================================
+      // 9. LINE 分享複製與歷史紀錄功能
+      // ==========================================
+      function copyResultForLine() {
+        if (!currentResult.flavor || !currentResult.cake) return;
+
+        const shareText = `🎂 今日烘焙轉盤挑戰：【${currentResult.flavor}】口味的【${currentResult.cake}】！`;
+
+        // 使用相容 iFrame 與 LINE 內建瀏覽器的複製方法
+        const textarea = document.createElement('textarea');
+        textarea.value = shareText;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+
+        try {
+          const successful = document.execCommand('copy');
+          if (successful) {
+            showToast('✅', '已複製結果！快去 LINE 貼上吧');
+          } else {
+            showToast('⚠️', '複製失敗，請手動選取文字');
+          }
+        } catch (err) {
+          showToast('⚠️', '無法自動複製，請手動複製');
+        }
+
+        document.body.removeChild(textarea);
+      }
+
+      function addCurrentToHistory() {
+        if (!currentResult.flavor || !currentResult.cake) return;
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        const entry = {
+          id: Date.now(),
+          flavor: currentResult.flavor,
+          cake: currentResult.cake,
+          time: timeStr
+        };
+
+        historyItems.unshift(entry);
+        if (historyItems.length > 20) {
+          historyItems = historyItems.slice(0, 20);
+        }
+
+        saveItems(STORAGE_KEY_HISTORY, historyItems);
+        renderHistory();
+        showToast('📌', '已加入靈感備忘錄');
+      }
+
+      function renderHistory() {
+        if (historyItems.length === 0) {
+          historySection.classList.add('hidden');
+          return;
+        }
+
+        historySection.classList.remove('hidden');
+        historyCount.textContent = historyItems.length;
+        historyList.innerHTML = '';
+
+        historyItems.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between bg-cream/90 border border-latte rounded-xl px-3 py-2';
+          li.innerHTML = `
+            <div class="flex items-center gap-1.5 font-medium text-espresso">
+              <span class="text-cocoa/60 text-[11px]">${item.time}</span>
+              <span class="px-2 py-0.5 rounded-md bg-berry/20 text-espresso">${escapeHtml(item.flavor)}</span>
+              <span class="text-caramel">×</span>
+              <span class="px-2 py-0.5 rounded-md bg-pistachio/25 text-espresso">${escapeHtml(item.cake)}</span>
+            </div>
+            <button type="button" data-copy-text="🎂 今日烘焙轉盤挑戰：【${escapeHtml(item.flavor)}】口味的【${escapeHtml(item.cake)}】！"
+              class="text-[11px] font-semibold text-caramel hover:underline px-1.5 py-0.5">
+              複製
+            </button>
+          `;
+          historyList.appendChild(li);
+        });
+
+        // 綁定歷史紀錄內的單筆複製按鈕
+        historyList.querySelectorAll('button[data-copy-text]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const text = btn.getAttribute('data-copy-text');
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('✅', '已複製該筆組合！');
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ==========================================
+      // 10. Toast 訊息提示
+      // ==========================================
+      let toastTimer = null;
+      function showToast(icon, message) {
+        toastIcon.textContent = icon;
+        toastText.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2200);
+      }
+
+      // ==========================================
+      // 11. 自訂選項編輯彈窗邏輯
+      // ==========================================
+      function openSettings() {
+        if (isSpinning) return;
+        outerInput.value = outerItems.join('\n');
+        innerInput.value = innerItems.join('\n');
+        updateEditCounts();
+        settingsModal.classList.remove('hidden');
+      }
+
+      function closeSettings() {
+        settingsModal.classList.add('hidden');
+      }
+
+      function parseTextareaLines(text) {
+        return text
+          .split('\n')
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0);
+      }
+
+      function updateEditCounts() {
+        const oList = parseTextareaLines(outerInput.value);
+        const iList = parseTextareaLines(innerInput.value);
+        outerEditCount.textContent = `${oList.length} 項`;
+        innerEditCount.textContent = `${iList.length} 項`;
+      }
+
+      function applySettings() {
+        const newOuter = parseTextareaLines(outerInput.value);
+        const newInner = parseTextareaLines(innerInput.value);
+
+        if (newOuter.length < 2 || newInner.length < 2) {
+          showToast('⚠️', '外圈與內圈都至少需要 2 個選項喔！');
+          return;
+        }
+
+        outerItems = newOuter;
+        innerItems = newInner;
+
+        saveItems(STORAGE_KEY_OUTER, outerItems);
+        saveItems(STORAGE_KEY_INNER, innerItems);
+
+        updateBadges();
+        drawWheel();
+        closeSettings();
+        showToast('🎨', '轉盤選項已更新！');
+      }
+
+      function resetDefaults() {
+        outerInput.value = DEFAULT_OUTER_FLAVORS.join('\n');
+        innerInput.value = DEFAULT_INNER_CAKES.join('\n');
+        updateEditCounts();
+        showToast('🔄', '已帶入預設清單，請按套用儲存');
+      }
+
+      function updateBadges() {
+        outerCountLabel.textContent = outerItems.length;
+        innerCountLabel.textContent = innerItems.length;
+      }
+
+      // ==========================================
+      // 12. 事件監聽綁定
+      // ==========================================
+      spinBothBtn.addEventListener('click', () => startSpin('both'));
+      spinOuterOnlyBtn.addEventListener('click', () => startSpin('outer'));
+      spinInnerOnlyBtn.addEventListener('click', () => startSpin('inner'));
+
+      copyLineBtn.addEventListener('click', copyResultForLine);
+      saveHistoryBtn.addEventListener('click', addCurrentToHistory);
+
+      clearHistoryBtn.addEventListener('click', () => {
+        historyItems = [];
+        saveItems(STORAGE_KEY_HISTORY, historyItems);
+        renderHistory();
+        showToast('🗑️', '已清空靈感備忘錄');
+      });
+
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          soundOnIcon.classList.remove('hidden');
+          soundOffIcon.classList.add('hidden');
+          playTickSound(780);
+          showToast('🔊', '已開啟轉盤音效');
+        } else {
+          soundOnIcon.classList.add('hidden');
+          soundOffIcon.classList.remove('hidden');
+          showToast('🔇', '已靜音');
+        }
+      });
+
+      openSettingsBtn.addEventListener('click', openSettings);
+      closeSettingsBtn.addEventListener('click', closeSettings);
+      modalBackdrop.addEventListener('click', closeSettings);
+      outerInput.addEventListener('input', updateEditCounts);
+      innerInput.addEventListener('input', updateEditCounts);
+      saveSettingsBtn.addEventListener('click', applySettings);
+      resetDefaultBtn.addEventListener('click', resetDefaults);
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // 初始化執行
+      window.addEventListener('DOMContentLoaded', () => {
+        updateBadges();
+        renderHistory();
+        resizeCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
